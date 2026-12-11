@@ -1,147 +1,112 @@
-> **Message from the Loop and Learn Team:**
-> * We have taken responsibility for updates to the LoopFollow app - many thanks to Jon Fawcett, the originator of this app
-> * Additional LoopFollow documentation is at [Loop and Learn: LoopFollow](https://www.loopandlearn.org/loop-follow/)
-> * If you are having problems with the app:
->     * Please join the [LoopFollow Facebook group](https://www.facebook.com/groups/loopfollowlnl);
->     * You can also post in the [Loop and Learn Facebook group](https://www.facebook.com/groups/LOOPandLEARN); but be sure to indicate that your question is related to LoopFollow
->     * If you do not use Facebook - please click on this [link to file an Issue](https://github.com/loopandlearn/LoopFollow/issues) with your problem
+# LoopFollow (rustytek fork)
 
-> **New location for LoopFollow Repository:**
-> * If you previously created a fork of LoopFollow from the JonFawcett username
->    * Please note the repository name has changed to [https://github.com/loopandlearn/LoopFollow](https://github.com/loopandlearn/LoopFollow)
->    * GitHub should automatically redirect you to this new address
->    * We have also modifed one branch and one file name to match standard conventions: _main_ (from _Main_) and _README.md_ (from _readme.md_)
+LoopFollow is an open-source iOS/iPadOS app for parents, caregivers, and other followers of people using do-it-yourself diabetes systems. It combines glucose and insulin-system information from Nightscout and/or Dexcom Share into one monitoring app. The upstream project is maintained at [loopandlearn/LoopFollow](https://github.com/loopandlearn/LoopFollow); user documentation is at [Loop and Learn: LoopFollow](https://www.loopandlearn.org/loop-follow/).
 
-> **Message to Developers**
+![Example of the LoopFollow main screen](img/loopfollow-main-screen.png)
 
-* Please click on this link: [For Developers](#for-developers)
+## Repository status
 
-## LoopFollow 
+This is the `rustytek` fork. During this documentation audit:
 
-### Purpose:
+- The checked-out branch is `Main` and the app version is `7.0.0` (`v7.0.0`).
+- No unique local source customizations were found: `HEAD` is an ancestor of the locally available `upstream/main` ref.
+- The fork is stale relative to upstream: the locally available `upstream/main` ref was 114 commits newer and already contained upstream version `8.0.0`.
+- The branch name here is uppercase `Main`; upstream documentation and automation often refer to lowercase `main` and `dev`.
 
-Using so many different apps as a parent or caregiver of a T1D can be very cumbersome. Add in the extra details from looping with an Open Source Automated Insulin Delivery app 
-and it can be a challenge flipping back and forth between apps. Each app has different strengths and weaknesses. LoopFollow melds together some needs into one app.
+Treat this repository as an outdated upstream snapshot unless and until it is deliberately synchronized. Do not assume features described in current upstream documentation exist in this v7.0.0 checkout.
 
-An example of the main screen for LoopFollow is shown in the graphic below:
+## Capabilities
 
-![example of main screen for LoopFollow](img/loopfollow-main-screen.png)}
+Implemented in this checkout:
 
-### Building Options
+- Glucose display from Dexcom Share, Nightscout, or a merged/fallback combination of both.
+- Nightscout REST polling and an optional Nightscout Socket.IO websocket for faster updates.
+- A main glucose chart with configurable graph elements, including treatments, basal, predictions, a small chart, and an optional previous-day overlay.
+- Status rows for values such as IOB, COB, basal, override, pump and battery state, sensor/pump/insulin ages, recommended bolus, target, ISF, carb ratio, TDD, and Nightscout database size.
+- Statistics views, including time-in-range style statistics, Ambulatory Glucose Profile (AGP), Glucose Risk Index (GRI), glucose variability metrics, and selectable date ranges.
+- A treatment history view with filtering and incremental loading.
+- Configurable alarms for temporary alerts, low/high glucose, fast rise/drop, missed readings, not-looping state, missed bolus, future carbs, sensor/pump change, pump insulin/battery, phone battery level/drop, recommended bolus, override/temp-target start and end, build expiration, and Nightscout database size.
+- Alarm snoozer UI, local notifications, optional spoken glucose values, and a home-screen quick action for toggling spoken BG.
+- Optional Live Activity support through the included widget extension.
+- Optional calendar and contact-image integrations that expose selected glucose/status values outside the app when enabled by the user.
+- Optional remote-control interfaces:
+  - Loop remote control over APNS for meals/carbs, boluses, and overrides.
+  - Trio Remote Control for boluses, meals, temporary targets, and overrides.
+- Multiple background-refresh strategies, including silent-audio operation and Bluetooth heartbeat detection for supported RileyLink, Dexcom, and Omnipod DASH devices.
+- Onboarding, units selection, settings import/export, tab customization, graph/display customization, logs, and a telemetry consent/preview flow.
+- Browser-build/TestFlight automation inherited from upstream; see [fastlane/testflight.md](fastlane/testflight.md).
 
-Please see [Loop and Learn: LoopFollow](https://www.loopandlearn.org/loop-follow/) for all the building options.
+## Limitations and risks
 
-With the release of version 2.1.0, there is now an easy option for building up to three instances of the LoopFollow app for multiple Loopers in your family. Each instance can be configured to have the display name you choose with these names being the default:
+- **Medical/software safety:** this is DIY open-source software, not a regulated medical device and not medical advice. Data can be stale, missing, misinterpreted, or wrong. Remote commands can affect insulin delivery and are safety-critical. Use of the app is at the user's own risk; review upstream documentation and the appropriate healthcare/caregiving procedures outside this repository.
+- **Outdated fork:** this checkout is upstream v7.0.0, not current upstream. In particular, the Apple Watch app present in newer upstream history is not present here.
+- **Dependent on external data:** most monitoring requires a reachable Nightscout instance and/or valid Dexcom Share credentials. Nightscout content depends on what the followed Loop/Trio/uploader actually publishes.
+- **Background operation is best-effort:** iOS can suspend or kill the app. Silent audio, Bluetooth heartbeats, background refresh, Live Activities, and notifications are environment-dependent and are not guaranteed delivery mechanisms.
+- **Remote control is optional and narrow:** it is available only for supported detected Loop/Trio configurations and requires correctly provisioned APNS/shared-secret credentials and guardrails.
+- **Credential handling:** app settings and credentials are stored through `UserDefaults`-backed storage rather than a Keychain abstraction. Nightscout tokens are sent as URL query parameters. Use HTTPS and least-privilege/read-only tokens where possible.
+- **Logs can be sensitive:** logs are written under the app's Documents `Logs` directory, file sharing is enabled, and redaction is only partial. Review logs before sharing them; they may reveal server/host or operational details even when token-shaped secrets are masked.
+- **Telemetry:** after explicit consent, the app sends periodic usage diagnostics to a maintainer-operated endpoint. The payload includes app/device/version, an Apple identifier-for-vendor, feature flags, and settings, so it should not be interpreted as strictly anonymous. The in-app privacy text says glucose data, credentials, time zone, and logs are not sent. The exact payload is viewable in the app.
+- **Platform support is not fully verified:** the main target is configured for iPhone/iPad with an iOS 18.0 deployment target. Some Mac Catalyst conditional code exists, but Mac support is not established as a supported or tested target in this checkout.
+- **Tests are limited:** the `Tests` target uses Swift Testing and covers selected alarm/display logic only. The shared scheme also contains a stale reference to a non-existent `LoopFollowTests` testable, so test execution needs attention before being treated as reliable verification.
+- **Known stale-code risk:** some v7.0.0 Nightscout device-status parsing uses forced casts; later upstream history includes fixes for crashes caused by explicit-null Nightscout fields. Treat malformed or partial upstream data as a crash risk until this fork is updated.
 
-* LoopFollow
-* LoopFollow_Second
-* LoopFollow_Third
+## Setup and usage
 
-#### Display Name Updates
+### Build locally with Xcode
 
-The _display_name_ is found in a single file.
+Requirements:
 
-* Suggestion if you customize the name: use LF {unique name} so you can find the apps easily in iOS Settings screen
+- macOS with an Xcode version that includes an iOS 18 SDK. Upstream CI currently selects Xcode 26.2.
+- An Apple account/development team suitable for signing when building for a device. Browser builds require a paid Apple Developer account; simulator builds generally do not.
+- Network access for Swift Package Manager dependencies. The CocoaPods-generated `Pods` workspace files are present in the repository; `Podfile` and `Podfile.lock` document the Dexcom Share dependency if regeneration is needed.
 
-Summary instructions by build method:
+Basic local workflow:
 
-* Browser Build: 
-    * Fork and setup the repository for each LoopFollow instance you want to use: 
-        * https://github.com/loopandlearn/LoopFollow
-        * https://github.com/loopandlearn/LoopFollow_Second
-        * https://github.com/loopandlearn/LoopFollow_Third
-    * Commit the desired _display_name_ in the LoopFollowDisplayNameConfig.xcconfig file of your forked repository for LoopFollow, LoopFollow_Second or LoopFollow_Third
-* Mac-Xcode Build
-    * First build with script, you will be prompted to enter the desired _display_name_
-    * This _display_name_ is used each time you select a fresh download for LoopFollow 1, 2 or 3
-    * To modify the _display_name_ for subsequent script builds, edit the appropriate file in the ~/Downloads/BuildLoopFollow folder
-        *  LoopFollowDisplayNameConfig.xcconfig 
-        *  LoopFollowDisplayNameConfig_Second.xcconfig 
-        *  LoopFollowDisplayNameConfig_Third.xcconfig 
-
-### Updates
-
-When modifications and versions are updated, you might see activity at GitHub. Please wait for the release message to be posted at [LoopFollow Releases](https://github.com/loopandlearn/LoopFollow/releases) before using the updated versions for the `main` branch of LoopFollow, LoopFollow_Second and LoopFollow_Third.
-
-### Version Numbers
-
-Updates to the `main` branch (releases) have a version number that ends in 0; for example, 2.7.0.
-
-* Immediately following the release, the `dev` branch is at the same version as `main` indicating the code is identical
-* Each time a feature is merged into the `dev` branch, the final number increments; for example, 2.7.1, 2.7.2
-* When the next release is made, the second digit is incremented and the final digit is restore to 0 for both `main` and `dev`; for example, 2.8.0
-
-### General feature list
-
-Please review the list on [Loop and Learn: LoopFollow](https://www.loopandlearn.org/loop-follow/).
-
-Each time a release is made, the features added or bugs fixed for that particular release are found at [LoopFollow Releases](https://github.com/loopandlearn/LoopFollow/releases).
-
-### Open Source DIY
-
-> This is a DIY open source project that may or may not function as you expect. You take full responsibility for building and running this app and do so at your own risk.
-
-## For Developers
-
-> * If you are interested in assisting with this app and want to work on new features and improvements for Loop, Trio, iAPS and Nightscout functionality, please reach out. 
-> * Issues and Pull Requests in GitHub are monitored and will get a response. 
-
-New PR are directed to the dev branch. If you direct one to main, we will move it to point to dev. So always start with your code aligned with dev.
-
-Always rename your branch (that is aligned with `dev`) to a name suitable for your feature, for example, `feature_name`, before starting to add commits to your branch.
-
-After a PR is merged to `dev`, there is an automatic bump up the version number - please do not modify the version in your branch.
-
-### Pull Request Guidelines
-
-Each pull request should focus on a **single concern** — one bug fix, one feature, or one improvement. Avoid combining unrelated changes in the same PR.
-
-Focused PRs are easier to review, simpler to test, and safer to revert if needed. If your work touches multiple areas, consider splitting it into separate PRs that can be reviewed and merged independently.
-
-### Commit Guidelines
-
-Write commit messages that complete the sentence: **"If applied, this commit will..."**
-
-For example:
-* "Add alarm snooze functionality" ✓
-* "Fix crash when loading empty profile" ✓
-* "Update documentation for build process" ✓
-* "Remove deprecated API calls" ✓
-
-**Commit message structure:**
-
-```
-<subject line - 50 chars or less>
-
-<optional body - wrap at 72 chars>
+```bash
+open LoopFollow.xcworkspace
 ```
 
-**Best practices:**
-* Use imperative mood in the subject line (Add, Fix, Update, Remove, Refactor)
-* Keep the subject line concise (50 characters or less)
-* Capitalize the first letter of the subject
-* Do not end the subject line with a period
-* Separate subject from body with a blank line
-* Use the body to explain *what* and *why*, not *how*
-* Reference related issues when applicable (e.g., "Fixes #123")
+Open the workspace, not just `LoopFollow.xcodeproj`. Select the `LoopFollow` scheme and a simulator or device in Xcode.
 
-### Version Updates
+Signing is not preconfigured in tracked files. The app targets reference `$(LF_DEVELOPMENT_TEAM)`, while `Config.xcconfig` optionally includes a gitignored `LoopFollowConfigOverride.xcconfig`. Configure signing in Xcode or through a local override without committing personal team credentials.
 
-Only the maintainers for LoopFollow will update version numbers.
+`LoopFollowDisplayNameConfig.xcconfig` controls:
 
-### Release Process
+- `display_name` — the visible app name.
+- `app_suffix` — the suffix used to distinguish bundle/app-group identifiers for multiple instances.
 
-To assist in releasing to all three LoopFollow repositories, the script `release.sh` is now available. This bumps up the version number to M.N+1.0 for a minor release or M+1.0.0 for a major release. It also updates the LoopFollow_Second and LoopFollow_Third repositories with parallel changes to what was just released for LoopFollow. Only LoopFollow uses a `dev` branch. The other repositories use just the `main` branch and are kept at the released version.
+Upstream's multi-looper design supports up to three parallel app instances through the separate `LoopFollow`, `LoopFollow_Second`, and `LoopFollow_Third` repositories. This fork contains only the primary repository.
 
-When a release is generated, the updates found in the `dev` branch are merged into `main`; the version number in the `Config.xcconfig` file is updated to A.B.O; a tag of the form v.A.B.0 is created and associated with the `main` branch at that time.
+### Browser build/TestFlight
 
-When PR are subsequently merged to `dev`, the version number is incremented by 1 in the last place, e.g., "v.A.B.1" etc.
+The repository contains upstream's GitHub Actions/Fastlane browser-build pipeline. Read [fastlane/testflight.md](fastlane/testflight.md) before using it. It requires GitHub secrets, Apple App Store Connect credentials, a private Match-Secrets repository, and careful branch/upstream configuration. Because this fork uses uppercase `Main` and is stale, do not assume the inherited scheduled sync/build workflow is valid here without checking it first.
 
-### Files in LoopFollow Only
+### First run
 
-There are several files found only in the LoopFollow repository:
+On first launch the app presents onboarding for units, data-source selection, Nightscout/Dexcom connection, alarms, notifications, and telemetry consent. A configured Nightscout URL/token and/or Dexcom Share account is required before meaningful glucose data appears.
 
-* .github/workflow/auto_version_dev.yml
-* release.sh
+## Development notes
 
-These files are not added to _Second or _Third version because they are not needed for those repositories.
+- This repository is a fork snapshot. For upstream contribution, start from the current upstream repository and its `dev` branch rather than this stale `Main` checkout.
+- Upstream asks that pull requests be focused on a single concern and that commit subjects use imperative mood completing "If applied, this commit will...". Do not manually bump app versions; upstream maintainers own release versioning.
+- `release.sh` is upstream maintainer release tooling. It assumes lowercase `main`/`dev`, sibling `LoopFollow_Second` and `LoopFollow_Third` checkouts, network access, interactive confirmation, and destructive synchronization of sibling working trees. Do not run it as routine development tooling in this fork.
+- The shared `LoopFollow` scheme contains the app, the `Tests` target, and a stale non-existent `LoopFollowTests` reference. Tests exist under `Tests/`, especially `Tests/AlarmConditions/`, but they were not executed for this documentation pass.
+- CI includes a SwiftFormat lint workflow. A read-only local lint invocation is:
+
+```bash
+swift run -c release --package-path BuildTools swiftformat . \
+  --lint \
+  --header "LoopFollow\n{file}" \
+  --exclude Pods,Generated,R.generated.swift,fastlane/swift,Dependencies,dexcom-share-client-swift
+```
+
+The Xcode build phase invokes SwiftFormat without `--lint`, so building can rewrite source formatting in place. Use a clean working tree when building or investigating diffs.
+
+## Support and upstream information
+
+- Upstream documentation: [Loop and Learn: LoopFollow](https://www.loopandlearn.org/loop-follow/)
+- Upstream repository: [loopandlearn/LoopFollow](https://github.com/loopandlearn/LoopFollow)
+- Upstream issues: [LoopFollow issues](https://github.com/loopandlearn/LoopFollow/issues)
+- Upstream community support is described on the Loop and Learn site.
+
+This repository is licensed under the GNU Affero General Public License v3; see [LICENSE](LICENSE).
