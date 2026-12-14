@@ -22,6 +22,8 @@ struct LoopAPNSBolusView: View {
     @State private var otpTimeRemaining: Int? = nil
     @State private var showOldCalculationWarning = false
     @State private var showTOTPWarning = false
+    /// The treatments marker from when this screen opened.
+    @State private var origin = RemoteCommandOrigin.phoneScreenAppeared()
     private let otpPeriod: TimeInterval = 30
     private var otpTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -202,6 +204,7 @@ struct LoopAPNSBolusView: View {
                 .navigationBarTitleDisplayMode(.inline)
             }
 
+            .remoteCommandOrigin($origin)
             .onAppear {
                 // Validate APNS setup
                 let apnsService = LoopAPNSService()
@@ -270,7 +273,7 @@ struct LoopAPNSBolusView: View {
                 switch alertType {
                 case .success:
                     return Alert(
-                        title: Text("Success"),
+                        title: Text("Command Sent"),
                         message: Text(alertMessage),
                         dismissButton: .default(Text("OK")) {
                             presentationMode.wrappedValue.dismiss()
@@ -307,8 +310,9 @@ struct LoopAPNSBolusView: View {
 
     private func loadRecommendedBolus() {
         // Load recommended bolus from Observable
-        recommendedBolus = Observable.shared.deviceRecBolus.value
-        lastLoopTime = Observable.shared.alertLastLoopTime.value
+        let recommended = RecommendedBolus.current()
+        recommendedBolus = recommended?.units
+        lastLoopTime = recommended?.at
 
         // Reset warning state when new data is loaded
         showOldCalculationWarning = false
@@ -399,7 +403,7 @@ struct LoopAPNSBolusView: View {
         )
 
         let apnsService = LoopAPNSService()
-        apnsService.sendBolusViaAPNS(payload: payload) { success, errorMessage in
+        apnsService.sendBolusViaAPNS(payload: payload, origin: origin) { success, errorMessage in
             DispatchQueue.main.async {
                 self.isLoading = false
                 if success {
@@ -409,7 +413,7 @@ struct LoopAPNSBolusView: View {
                     }
                     // Mark TOTP code as used
                     TOTPService.shared.markTOTPAsUsed(qrCodeURL: Storage.shared.loopAPNSQrCodeURL.value)
-                    self.alertMessage = "Insulin sent successfully!"
+                    self.alertMessage = RemoteCommandMessage.sent
                     self.alertType = .success
                     LogManager.shared.log(
                         category: .apns,
