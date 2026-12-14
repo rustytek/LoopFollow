@@ -22,6 +22,15 @@ extension MainViewController {
 
     func updateBGGraphSettings() {
         chartModel.rebuild()
+
+        // Re-route the stored predBGs in case the prediction style
+        // (cone/lines) changed; rebuild() alone only redraws what was
+        // already routed.
+        updateOpenAPSPredictionDisplay()
+
+        // The yesterday overlay is built during the BG fetch and needs an
+        // extra day of history, so reload the BG window when it's toggled.
+        TaskScheduler.shared.rescheduleTask(id: .fetchBG, to: Date())
     }
 
     private func recomputeTopBG() {
@@ -81,6 +90,8 @@ extension MainViewController {
 
     // Removes the Loop forecast line. Used when the active system switches away from Loop.
     func clearLoopPredictionGraph() {
+        loopPredBGs = nil
+        loopPredUpdatedTime = nil
         guard !predictionData.isEmpty else { return }
         predictionData.removeAll()
         updatePredictionGraph()

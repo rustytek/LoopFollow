@@ -11,18 +11,11 @@ This is the authoritative project and agent-instruction file for this repository
 - License: GNU Affero General Public License v3 (`LICENSE`)
 - Language/frameworks: Swift 5, SwiftUI plus UIKit, Xcode workspace
 - Current local branch: `Main` (uppercase)
-- Current app version in `Config.xcconfig`: `7.0.0`, tagged `v7.0.0`
+- Upstream version at the v9 sync: `9.0.0`. Check `Config.xcconfig` for the current value.
 
 ### Fork/customization status
 
-This fork currently appears to be an **unmodified but stale upstream snapshot**:
-
-- `HEAD` (`89183a4`, tag `v7.0.0`) is an ancestor of the locally available `upstream/main` ref.
-- Therefore there are no unique local commits or local source customizations to preserve as fork-specific behavior.
-- At the documentation audit, the locally available `upstream/main` ref was 114 commits ahead and already contained upstream version `8.0.0`.
-- The local/default branch here is uppercase `Main`; upstream uses lowercase `main` and `dev` in its current documentation/workflows.
-
-Do not describe newer upstream features as implemented here. In particular, upstream added an Apple Watch app after this snapshot; this checkout does **not** contain it.
+The fork's uppercase `Main` branch tracks lowercase `main` at `loopandlearn/LoopFollow`. The v9.0.0 merge brought in the Apple Watch app, complications, and LF Hub notification service. Fork-specific changes cover repository documentation and browser-build branch mapping.
 
 ## Repository layout
 
@@ -96,7 +89,7 @@ Use Xcode rather than a repo-specific build script:
 open LoopFollow.xcworkspace
 ```
 
-Open the **workspace**, select the `LoopFollow` scheme, choose a simulator or device, and build/run in Xcode. The main app target is configured for iPhone/iPad with `IPHONEOS_DEPLOYMENT_TARGET = 18.0`; the test target is configured for iOS 18.4. Upstream browser-build CI selects Xcode 26.2. No local full compile or simulator run was performed during this documentation-only pass.
+Open the **workspace**, select the `LoopFollow` scheme, choose a simulator or device, and build/run in Xcode. The iPhone/iPad app has a deployment target of iOS 18.0, the test target uses iOS 18.4, and the Watch app uses watchOS 10.0. Browser-build CI selects Xcode 27.
 
 Signing is not committed. Targets reference `$(LF_DEVELOPMENT_TEAM)`, while `Config.xcconfig` optionally includes gitignored `LoopFollowConfigOverride.xcconfig` files. Configure signing locally without committing personal team IDs, certificates, or provisioning details.
 
@@ -131,7 +124,7 @@ The `fastlane/` directory and `.github/workflows/` contain upstream's browser-bu
 - scheduled upstream sync/build logic
 - lint and release tagging helpers
 
-These workflows require repository/GitHub secrets, Apple App Store Connect credentials, and a private Match-Secrets repository. They are inherited upstream automation, not proof that this fork is currently configured correctly. The uppercase local `Main` branch is especially important: several inherited workflows/scripts refer to lowercase `main`/`dev`, and the browser-build upstream-sync logic derives the upstream branch from the current branch name. Treat the automation as misaligned until a maintainer deliberately adapts or validates it.
+The browser-build workflow syncs upstream `loopandlearn/LoopFollow:main` into this fork's uppercase `Main` default branch. It needs a valid `GH_PAT` with access to push updates and read the private Match-Secrets repository. TestFlight builds also need Apple App Store Connect credentials and signing assets. For builds upgraded from v7, follow the v8 and v9 signing steps in the [LoopFollow browser-build guide](https://loopfollowdocs.org/build/lf-browser-build/).
 
 ### Release script hazard
 
@@ -177,21 +170,19 @@ Running it in this fork can destroy unrelated sibling working-tree content and w
 Implemented:
 
 - Nightscout/Dexcom glucose monitoring, graphing, statistics, treatments, alarms, snoozer, spoken BG, Live Activity, contacts/calendar integrations, onboarding, import/export, background-refresh modes, and Loop/Trio remote-control paths described above.
+- Apple Watch app and complications, and the notification service extension for LF Hub.
 
 Partial or environment-dependent:
 
 - Background updating and notification delivery depend on iOS, Bluetooth proximity, audio session behavior, network access, and upstream data freshness.
 - Mac Catalyst conditionals exist, but Mac support is not a verified supported target here.
 - The test suite is narrow and the scheme contains a stale testable reference.
-- Some v7.0.0 Nightscout device-status parsing uses forced casts; later upstream history contains explicit-null crash fixes that are not in this checkout.
-- Browser-build workflows are inherited and unvalidated for this fork/branch state.
+- Browser builds depend on GitHub credentials, Apple signing, and TestFlight access.
 
-Absent or not present in v7.0.0:
+Absent:
 
-- Apple Watch app (present only in later upstream history).
 - Keychain-backed credential storage.
 - A comprehensive test suite or standalone CLI verification command.
-- Fork-specific feature customization beyond the upstream v7.0.0 snapshot.
 
 ## Quick reference
 

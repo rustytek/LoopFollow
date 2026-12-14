@@ -12,10 +12,7 @@
         func perform() async throws -> some IntentResult & ProvidesDialog {
             Storage.shared.laEnabled.value = true
 
-            let keyId = Storage.shared.lfKeyId.value
-            let apnsKey = Storage.shared.lfApnsKey.value
-
-            if keyId.isEmpty || apnsKey.isEmpty {
+            if !APNsCredentialValidator.hasValidLoopFollowKey, !HubClient.shared.liveActivityUsesSharedKey {
                 if let url = URL(string: "loopfollow://settings/live-activity") {
                     await MainActor.run { UIApplication.shared.open(url) }
                 }
@@ -39,6 +36,18 @@
                 phrases: ["Restart Live Activity in \(.applicationName)"],
                 shortTitle: "Restart Live Activity",
                 systemImageName: "dot.radiowaves.left.and.right"
+            )
+            AppShortcut(
+                intent: EnableSpeakBGIntent(),
+                phrases: ["Turn on Speak BG in \(.applicationName)"],
+                shortTitle: "Turn On Speak BG",
+                systemImageName: "speaker.wave.2"
+            )
+            AppShortcut(
+                intent: DisableSpeakBGIntent(),
+                phrases: ["Turn off Speak BG in \(.applicationName)"],
+                shortTitle: "Turn Off Speak BG",
+                systemImageName: "speaker.slash"
             )
         }
     }
